@@ -1,0 +1,36 @@
+name: Compiler SiraLink APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Générer Gradle Wrapper
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Compiler l'APK Android (Debug signé)
+        run: gradle assembleDebug
+
+      - name: Renommer en SiraLink-v1.0.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk SiraLink-v1.0.apk
+
+      - name: Publier le fichier SiraLink-v1.0.apk téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SiraLink-v1.0.apk
+          path: SiraLink-v1.0.apk
